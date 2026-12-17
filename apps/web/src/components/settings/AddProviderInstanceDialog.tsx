@@ -74,6 +74,8 @@ const DRIVER_OPTIONS = providerClients.definitions.filter(
 );
 const FEATURED_DRIVER_OPTIONS = DRIVER_OPTIONS.filter((option) => option.featured !== false);
 const MORE_DRIVER_OPTIONS = DRIVER_OPTIONS.filter((option) => option.featured === false);
+// oxlint-disable-next-line t3code/no-untranslated-copy -- Provider names stay in their original language.
+const FREEHAND = { label: "Freehand", commandPath: "freehand", commandArgs: ["acp"] };
 const EMPTY_CONFIG_DRAFT: Record<string, unknown> = {};
 function validateInstanceId(
   id: string,
@@ -362,17 +364,21 @@ export function AddProviderInstanceDialog({
     setHasAttemptedSubmit(false);
   };
 
-  const handleLocalAcpConfiguration = () => {
+  const handleLocalAcpConfiguration = (preset?: typeof FREEHAND) => {
     setDriver(ACP_REGISTRY_DRIVER_KIND);
     setSelectedAcp(null);
     setIsManualAcpConfiguration(true);
     setConfigByDriver((existing) => ({
       ...existing,
-      [ACP_REGISTRY_DRIVER_KIND]: { source: "local", commandArgs: [] },
+      [ACP_REGISTRY_DRIVER_KIND]: {
+        source: "local",
+        ...(preset ? { commandPath: preset.commandPath } : {}),
+        commandArgs: preset?.commandArgs ?? [],
+      },
     }));
     setIdentityByDriver((existing) =>
       updateProviderIdentityDraft(existing, ACP_REGISTRY_DRIVER_KIND, {
-        label: gt`Local ACP`,
+        label: preset?.label ?? gt`Local ACP`,
         instanceIdOverride: null,
       }),
     );
@@ -547,6 +553,30 @@ export function AddProviderInstanceDialog({
                         onValueChange={selectDriver}
                         aria-label={gt`More providers`}
                       />
+                      {acpRegistryAllowed && showRegistrySearch ? (
+                        <SettingsGroup>
+                          <SettingsRow
+                            title={
+                              <span className="flex items-center gap-2">
+                                {FREEHAND.label}
+                                <Badge size="sm" variant="secondary">{gt`Local ACP`}</Badge>
+                              </span>
+                            }
+                            description={gt`Runs commands and edits files without asking`}
+                            control={
+                              <Button
+                                aria-label={gt`Add ${{ name: FREEHAND.label }}`}
+                                disabled={!canManageProviders || isPreparingRegistryAgent}
+                                onClick={() => handleLocalAcpConfiguration(FREEHAND)}
+                                size="xs"
+                                variant="outline"
+                              >
+                                {gt({ context: "verb, adds an agent" })`Add`}
+                              </Button>
+                            }
+                          />
+                        </SettingsGroup>
+                      ) : null}
                       {!acpRegistryAllowed ? null : (
                         <div className="flex items-center gap-3 text-xs text-muted-foreground">
                           <div aria-hidden className="flex-1 border-t border-border/70" />
@@ -612,7 +642,7 @@ export function AddProviderInstanceDialog({
                             providerInstances={settings.providerInstances}
                             onPrepared={handleAcpPrepared}
                             onManualConfiguration={handleManualAcpConfiguration}
-                            onLocalConfiguration={handleLocalAcpConfiguration}
+                            onLocalConfiguration={() => handleLocalAcpConfiguration()}
                           />
                           {isAcpRegistry && hasAttemptedSubmit && acpSelectionError ? (
                             <p role="alert" className="mt-2 text-2xs text-destructive">

@@ -190,6 +190,34 @@ describe("AddProviderInstanceDialog environment routing", () => {
     expect(actions.onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it("does not pass another local command's environment to Freehand", async () => {
+    setup();
+    await using screen = await render(dialog());
+    await click("Show more");
+    await click("Use local command");
+    await click("Add variable");
+    await type('input[aria-label="Environment variable name 1"]', "OTHER_AGENT_KEY");
+    await type('input[aria-label="Environment variable value 1"]', "private");
+    await click("Search registry");
+    await screen.getByRole("button", { name: "Add Freehand" }).click();
+
+    expect(input("#add-provider-acpRegistry-manual-commandPath").value).toBe("freehand");
+    expect(input('input[aria-label="Argument 1"]').value).toBe("acp");
+    await click("Next");
+    expect(settingsHooks.mutate).not.toHaveBeenCalled();
+    await click("Add instance");
+    expect(settingsHooks.mutate).toHaveBeenCalledWith({
+      operation: "create",
+      instanceId: "acpRegistry_freehand",
+      instance: {
+        driver: "acpRegistry",
+        enabled: true,
+        displayName: "Freehand",
+        config: { source: "local", commandPath: "freehand", commandArgs: ["acp"] },
+      },
+    });
+  });
+
   it("creates a local command in the selected environment without a sign-in step", async () => {
     setup();
     await using _screen = await render(dialog());

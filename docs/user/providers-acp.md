@@ -9,6 +9,14 @@ T3 Code negotiates ACP v2 preview when supported and falls back to ACP v1 automa
 - **From the ACP Registry**: Open **Settings → Providers → Add provider → Show more**, search for an agent compatible with your server, click **Add**, and complete sign-in. Registry agents are third-party code—review an agent's source and license before adding it.
 - **Local ACP command**: Under **Show more → Local ACP command**, enter the executable path/name, literal arguments (one per row—no shell expansion; e.g., `dsh` with `--profile` and `acp`), and a display name.
 
+### Freehand
+
+Install [Freehand](https://github.com/microsoft/FreeHand) and run `freehand login` on the machine running the T3 Code server. In **Settings → Providers → Add provider → Show more**, choose **Add** next to **Freehand**. Check the executable (`freehand`, or its absolute path if it isn't on the server's `PATH`) and the single argument `acp`, then choose **Next → Add instance**. You can also enter these values under **Local ACP command** and name it **Freehand**.
+
+Choose **Freehand → Default** in a new thread to use Freehand's configured model. Freehand 0.1.5 doesn't advertise a model picker over ACP. To pin a model for new sessions, enter `--model`, the model ID, and `acp` as three separate arguments in that order.
+
+**Freehand runs commands with your permissions, without a sandbox or approval prompts.** T3 Code's Supervised mode cannot intercept commands Freehand doesn't ask about. Use a container or VM for untrusted projects.
+
 ## Installation and updates
 
 Registry agents run on your T3 Code server (including when accessed remotely) and install under `<t3-home>/tools/<agent-id>/<version>/` with SHA-256 verification when provided. T3 Code checks for Registry updates in the background and installs them on the next provider refresh. Set **Executable override** to use your own local binary instead.
